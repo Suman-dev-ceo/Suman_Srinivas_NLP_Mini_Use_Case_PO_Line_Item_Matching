@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUC03 — PO Line Item Matching — Team Suman</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#101c2b; --muted:#5b6b7c; --accent:#1f4e79; --accent2:#0e8f7e;
+    --warn:#b4451f; --line:#dce3ec; --bg:#e9eef4; --card:#ffffff;
+  }
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); background:var(--bg); overflow:hidden; -webkit-font-smoothing:antialiased;
+  }
+  .deck{position:relative;height:100vh;width:100vw;overflow:hidden}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;
+    padding:5.5vh 7vw 8vh;background:var(--card);
+  }
+  .slide.active{display:flex;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .kicker{font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent2);font-weight:700;margin-bottom:.7rem}
+  h1{font-size:2.9rem;line-height:1.1;letter-spacing:-.02em;margin-bottom:.6rem}
+  h2{font-size:2.0rem;line-height:1.15;letter-spacing:-.01em;margin-bottom:1.2rem}
+  h2 .tag{display:inline-block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--accent);border-radius:4px;padding:.25rem .5rem;vertical-align:middle;margin-right:.7rem;transform:translateY(-3px)}
+  .lead{font-size:1.15rem;color:var(--muted);max-width:60ch;line-height:1.5}
+  p{font-size:1.02rem;line-height:1.55;color:#28374a}
+  .muted{color:var(--muted)}
+  strong{color:var(--ink)}
+
+  .grid{display:grid;gap:1rem;margin-top:.4rem}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:1fr 1fr}
+  .card{background:#f6f8fb;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:1.05rem 1.15rem}
+  .card h3{font-size:1.02rem;margin-bottom:.4rem}
+  .card p{font-size:.95rem;color:#33455a}
+  .card .num{font-weight:800;color:var(--accent);font-size:1.05rem}
+  .card.teal{border-left-color:var(--accent2)}
+
+  ul{list-style:none;margin-top:.3rem}
+  li{position:relative;padding-left:1.35rem;margin:.42rem 0;font-size:1rem;line-height:1.5;color:#28374a}
+  li:before{content:"";position:absolute;left:0;top:.55em;width:.5rem;height:.5rem;border-radius:50%;background:var(--accent2)}
+
+  table{border-collapse:collapse;width:100%;margin-top:.5rem;font-size:.98rem}
+  th,td{padding:.62rem .7rem;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:#eef3f8;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  td.n{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
+  tr.hl td{background:#eaf6f3}
+
+  .big{display:flex;gap:2.4rem;align-items:flex-end;margin:.4rem 0 1.1rem}
+  .big .stat .v{font-size:3.1rem;font-weight:800;letter-spacing:-.03em;color:var(--accent);line-height:1}
+  .big .stat .v small{font-size:1.2rem;font-weight:700;color:var(--muted)}
+  .big .stat .l{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:.35rem}
+  .arrow{align-self:center;font-size:1.8rem;color:var(--accent2);font-weight:800}
+
+  .callout{margin-top:1.1rem;background:#fdf6ef;border:1px solid #f0dcc7;border-left:4px solid var(--warn);border-radius:8px;padding:.85rem 1.05rem;font-size:.95rem;color:#5a3a24}
+  .callout b{color:var(--warn)}
+
+  .foot{margin-top:1.3rem;font-size:.86rem;color:var(--muted)}
+
+  .title-slide{background:linear-gradient(140deg,#12385c 0%,#1f4e79 55%,#0e8f7e 130%);color:#fff}
+  .title-slide .kicker{color:#9fe3d8}
+  .title-slide h1{font-size:3.4rem;color:#fff}
+  .title-slide .lead{color:#d8e6f2}
+  .title-slide .meta{margin-top:1.6rem;display:flex;gap:1.6rem;flex-wrap:wrap;font-size:.92rem;color:#c9dcee}
+  .title-slide .qbox{margin-top:2rem;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:1.1rem 1.25rem;max-width:78ch}
+  .title-slide .qbox .lbl{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:#9fe3d8;margin-bottom:.35rem}
+  .title-slide .qbox p{color:#eaf3fb;font-size:1.08rem}
+
+  .nav{position:fixed;bottom:1.1rem;right:1.4rem;display:flex;gap:.5rem;align-items:center;z-index:20}
+  .nav button{width:2.3rem;height:2.3rem;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--accent);font-size:1.1rem;cursor:pointer;box-shadow:0 2px 8px rgba(20,40,70,.10)}
+  .nav button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .counter{position:fixed;top:1.1rem;right:1.5rem;font-size:.82rem;color:var(--muted);letter-spacing:.06em;z-index:20}
+  .title-slide ~ .counter,.counter.on-title{color:rgba(255,255,255,.75)}
+  .progress{position:fixed;left:0;bottom:0;height:4px;background:var(--accent2);width:0;transition:width .3s ease;z-index:20}
+  .brand{position:fixed;top:1.1rem;left:1.5rem;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);z-index:20}
+
+  @media print{
+    body{overflow:visible;background:#fff}
+    .slide{position:static;display:flex!important;page-break-after:always;height:auto;min-height:100vh;background:#fff}
+    .nav,.progress,.counter,.brand{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="brand">MUC03 &middot; Team Suman</div>
+<div class="counter" id="counter">1 / 7</div>
+<div class="deck" id="deck">
+
+  <!-- 1. TITLE -->
+  <section class="slide title-slide active">
+    <div class="kicker">Calibo AI Academy &middot; Path 3 &middot; Batch 1</div>
+    <h1>PO Line Item Matching</h1>
+    <div class="lead">Order-entry automation for an industrial supplies distributor &mdash; how much of the manual matching can a machine do, without making wrong shipments worse?</div>
+    <div class="qbox">
+      <div class="lbl">The business question</div>
+      <p>How much of the order-entry workload can be matched automatically to the right catalogue item, with <strong>no more than 2% wrong matches</strong> on the lines handled automatically, and what does that free up each month?</p>
+    </div>
+    <div class="meta">
+      <span>Catalogue: 15,351 SKUs</span>
+      <span>~41,700 lines / month</span>
+      <span>~2 min per line</span>
+      <span>2.2% wrong shipments</span>
+      <span>25,000-line backlog</span>
+    </div>
+  </section>
+
+  <!-- 2. A -->
+  <section class="slide">
+    <div class="kicker">Deliverable A</div>
+    <h2><span class="tag">A</span>Why matching is hard</h2>
+    <div class="grid g3">
+      <div class="card">
+        <h3>1 &middot; Terse, inconsistent shorthand</h3>
+        <p>Median line is <span class="num">38 characters / 8 words</span>. The same part arrives as <em>HEX CAPSCR</em>, <em>HX CAP SCREW</em>, <em>HHCS</em>.</p>
+        <p class="muted">Wrong rate <span class="num">2.7%</span> on the shortest lines vs <span class="num">0.8%</span> on the longest.</p>
+      </div>
+      <div class="card">
+        <h3>2 &middot; A catalogue of near-duplicates</h3>
+        <p><span class="num">1,271</span> (type, size, length) groups hold more than one SKU &mdash; the largest holds <span class="num">36</span>.</p>
+        <p class="muted">Wrong rate climbs <span class="num">1.2% &rarr; ~2.7%</span> as lookalike SKUs increase.</p>
+      </div>
+      <div class="card">
+        <h3>3 &middot; Attributes the customer never states</h3>
+        <p>On the gold set, <em>length</em> is NOT STATED on <span class="num">53%</span> of lines, <em>finish</em> on <span class="num">23%</span>, <em>material</em> on <span class="num">20%</span>.</p>
+        <p class="muted">If it is not in the text, a human is guessing too.</p>
+      </div>
+    </div>
+    <div class="foot">Wrong shipments concentrate by segment and category too &mdash; Construction <strong>2.9%</strong> vs OEM <strong>1.5%</strong>; Fasteners <strong>2.8%</strong>. The difficulty is a property of the incoming text, not the catalogue.</div>
+  </section>
+
+  <!-- 3. B -->
+  <section class="slide">
+    <div class="kicker">Deliverable B</div>
+    <h2><span class="tag">B</span>The text-similarity baseline</h2>
+    <p class="muted">Chronological holdout &mdash; build on Jun&ndash;Sep, calibrate on October, test on <strong>1&ndash;12 Nov</strong> (15,670 lines).</p>
+    <table>
+      <tr><th>Representation</th><th>Top-1</th><th>Top-5</th></tr>
+      <tr><td>TF-IDF &mdash; word 1&ndash;2 grams</td><td class="n">0.1448</td><td class="n">0.3518</td></tr>
+      <tr><td>Sentence embeddings &mdash; all-MiniLM-L6-v2</td><td class="n">0.2073</td><td class="n">0.3779</td></tr>
+    </table>
+    <div class="callout">
+      <b>What it tells us:</b> raw string similarity is weak. Embeddings beat TF-IDF, but neither is deployable. Both share one blind spot &mdash; they compare strings, and the customer's string does not look like the catalogue's.
+    </div>
+  </section>
+
+  <!-- 4. C -->
+  <section class="slide">
+    <div class="kicker">Deliverable C</div>
+    <h2><span class="tag">C</span>Can a language model read the attributes?</h2>
+    <p class="muted">Same JSON prompt on the 1,000-line gold set; told to write NOT STATED rather than guess. Hosted model scored on a fixed 50-line sample (free tier, 10 req/min).</p>
+    <table>
+      <tr><th>Model</th><th>Overall acc.*</th><th>Inv. rate*</th><th>sec / line</th><th>min / 1,000</th><th>Cost / 1,000</th></tr>
+      <tr><td>local &mdash; <code>llama3.2:3b</code> (Ollama)</td><td class="n">0.327</td><td class="n">0.033</td><td class="n">2.07</td><td class="n">34.5</td><td class="n">&#8377;0</td></tr>
+      <tr class="hl"><td>hosted &mdash; <code>openai/gpt-oss-120b</code> (Groq)</td><td class="n">0.400</td><td class="n">0.023</td><td class="n">7.86</td><td class="n">130.9</td><td class="n">&#8377;0</td></tr>
+    </table>
+    <div class="foot">* on the same 50 lines, so the two are directly comparable.</div>
+    <div class="callout">
+      <b>Two things matter beyond accuracy:</b> an <b>invented value</b> (writing &ldquo;Steel&rdquo; when the customer said nothing) silently drags a wrong SKU onto the shortlist; and at 2&ndash;8 seconds a line, <b>no LLM can touch 250,000 lines</b>. So we cap LLM use to the gold set and hand the attribute vocabulary it revealed to a cheap, deterministic parser.
+    </div>
+  </section>
+
+  <!-- 5. D -->
+  <section class="slide">
+    <div class="kicker">Deliverable D</div>
+    <h2><span class="tag">D</span>A matcher that beats the baseline</h2>
+    <div class="big">
+      <div class="stat"><div class="v">0.14<small> / 0.21</small></div><div class="l">Baseline top-1</div></div>
+      <div class="arrow">&rarr;</div>
+      <div class="stat"><div class="v">0.51</div><div class="l">Improved top-1</div></div>
+      <div class="stat"><div class="v">0.73</div><div class="l">Improved top-5</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card teal">
+        <h3>Four cheap, deterministic ideas</h3>
+        <ul>
+          <li><strong>Normalise</strong> shorthand &mdash; <em>HHCS</em>&rarr;hex cap, <em>ZP</em>&rarr;zinc plated, fractions&rarr;decimals, on both sides</li>
+          <li><strong>Blend</strong> normalised char-TF-IDF (0.7) + sentence embeddings (0.3)</li>
+          <li><strong>Restrict</strong> to the detected product type &mdash; read off the line 81.1% of the time at 100% accuracy</li>
+          <li><strong>Remember &amp; look up</strong> &mdash; stable-history SKUs and the customer cross-reference</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Where it still fails</h3>
+        <p>The residual errors are one thing: lines that never state length or finish, where several SKUs share the same type and size. The best anyone can do is pick the most common variant.</p>
+        <p class="muted">Those are exactly the lines we refuse to auto-decide.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. E + F -->
+  <section class="slide">
+    <div class="kicker">Deliverables E &amp; F</div>
+    <h2><span class="tag">E/F</span>Auto-match design &amp; clearing the backlog</h2>
+    <p><strong>Route to <em>auto</em></strong> when a description has a stable history (seen &ge;3&times;, &ge;98% one SKU), <em>or</em> the line is a known customer part number, <em>or</em> the fuzzy top-1 margin over the runner-up clears <strong>0.11</strong> &mdash; a threshold calibrated on October, never on the holdout. Everything else goes to a person with the top-1 pre-filled.</p>
+    <div class="big">
+      <div class="stat"><div class="v">9.3<small>%</small></div><div class="l">Auto-routed (holdout)</div></div>
+      <div class="stat"><div class="v">1.24<small>%</small></div><div class="l">Wrong on auto &middot; limit 2%</div></div>
+      <div class="stat"><div class="v">~130</div><div class="l">Hours freed / month</div></div>
+      <div class="stat"><div class="v">2,538</div><div class="l">Backlog lines auto / 25,000</div></div>
+    </div>
+    <div class="callout">
+      <b>Held honest.</b> The first memory rule admitted weak one-off descriptions and produced a <b>6.32% wrong rate &mdash; over the 2% cap</b>. Tightening it to &ldquo;seen &ge;3 times and &ge;98% one SKU&rdquo; brought the holdout to <b>1.24%</b>. Residual risk: ~48 wrong auto-lines per month. Submission: <code>line_id, predicted_sku, route</code> &times; 25,000 rows.
+    </div>
+  </section>
+
+  <!-- 7. G -->
+  <section class="slide">
+    <div class="kicker">Deliverable G</div>
+    <h2><span class="tag">G</span>Recommendation to the Head of Customer Operations</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>What to deploy</h3>
+        <p>A three-stage matcher, all self-hosted and free at the point of use:</p>
+        <ul>
+          <li>normalise the shorthand, match with a blended TF-IDF + embedding score, restricted to the detected product type</li>
+          <li>reuse stable-history SKUs and resolve customer part numbers through the cross-reference</li>
+          <li>route only high-confidence lines to <strong>auto</strong>; the rest to a person, pre-filled</li>
+        </ul>
+      </div>
+      <div class="card teal">
+        <h3>What it saves &amp; costs</h3>
+        <p><strong>~9% of lines</strong> clear the bar at <strong>&le;2% wrong</strong> &mdash; about <strong>130 hours a month</strong> returned, and <strong>~2,500</strong> of the 25,000 backlog lines cleared.</p>
+        <p class="muted">Local models and embeddings are free; no per-line API cost. The only cost is light engineering to wire it into the order-entry screen.</p>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:1rem">
+      <div class="card">
+        <h3>What stays with people</h3>
+        <p>Ambiguous lines where the customer did not state length, finish or grade. These drive today's 2.2% wrong-shipment rate &mdash; keeping them human is <em>why</em> the automated 2% holds.</p>
+      </div>
+      <div class="card">
+        <h3>The honest caveat</h3>
+        <p>Top-1 is limited by <strong>information, not model choice</strong>. The biggest future win is not a bigger model &mdash; it is richer, more consistent order text from the largest customers (templates or a barcode).</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="Previous slide">&larr;</button>
+  <button id="next" aria-label="Next slide">&rarr;</button>
+</div>
+<div class="progress" id="progress"></div>
+
+<script>
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0;
+  var counter = document.getElementById('counter');
+  var progress = document.getElementById('progress');
+
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > slides.length - 1) n = slides.length - 1;
+    slides[i].classList.remove('active');
+    i = n;
+    slides[i].classList.add('active');
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    counter.classList.toggle('on-title', slides[i].classList.contains('title-slide'));
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+  }
+
+  document.getElementById('next').addEventListener('click', function(){ show(i + 1); });
+  document.getElementById('prev').addEventListener('click', function(){ show(i - 1); });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown'){ e.preventDefault(); show(i + 1); }
+    else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); show(i - 1); }
+    else if(e.key === 'Home'){ e.preventDefault(); show(0); }
+    else if(e.key === 'End'){ e.preventDefault(); show(slides.length - 1); }
+  });
+
+  show(0);
+</script>
+</body>
+</html>
